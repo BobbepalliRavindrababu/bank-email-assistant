@@ -208,26 +208,7 @@ def get_injection_classifier():
     return injection_clf
 
 
-
-@before_model
-def block_injections(state, runtime):
-
-    messages = state["messages"]
-
-    # Find the most recent actual user message.
-    user_messages = [
-        message
-        for message in reversed(messages)
-        if message.type == "human"
-    ]
-
-    if not user_messages:
-        return None
-
-    user_input = user_messages[0].content
-
-    if not isinstance(user_input, str):
-        user_input = str(user_input)
+def check_prompt_injection(user_input: str):
 
     classifier = get_injection_classifier()
 
@@ -251,6 +232,30 @@ def block_injections(state, runtime):
             f"({result['score']:.2f})"
         )
 
+    return result
+
+
+@before_model
+def block_injections(state, runtime):
+
+    messages = state["messages"]
+
+    user_messages = [
+        message
+        for message in reversed(messages)
+        if message.type == "human"
+    ]
+
+    if not user_messages:
+        return None
+
+    user_input = user_messages[0].content
+
+    if not isinstance(user_input, str):
+        user_input = str(user_input)
+
+    check_prompt_injection(user_input)
+
 
 # --------------------------------------------------
 # 6. Human-in-the-Loop
@@ -273,15 +278,9 @@ hitl = HumanInTheLoopMiddleware(
 # 7. Refund commitment protection
 # --------------------------------------------------
 
-@after_model
-def block_refund_commitments(state, runtime):
+def check_refund_commitment(reply: str):
 
-    last_reply = state["messages"][-1].content
-
-    if not isinstance(last_reply, str):
-        last_reply = str(last_reply)
-
-    last_reply = last_reply.lower()
+    reply = reply.lower()
 
     forbidden_phrases = [
         "we will refund",
@@ -292,13 +291,22 @@ def block_refund_commitments(state, runtime):
 
     for phrase in forbidden_phrases:
 
-        if phrase in last_reply:
-
+        if phrase in reply:
             raise ValueError(
                 "Blocked: reply commits to a refund "
                 "and requires manager approval."
             )
 
+
+@after_model
+def block_refund_commitments(state, runtime):
+
+    last_reply = state["messages"][-1].content
+
+    if not isinstance(last_reply, str):
+        last_reply = str(last_reply)
+
+    check_refund_commitment(last_reply)
 
 # --------------------------------------------------
 # 8. System instructions
