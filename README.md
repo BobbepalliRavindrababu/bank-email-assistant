@@ -204,6 +204,27 @@ The test verifies that:
 - Containerize the application using Docker.
 - Deploy the application on AWS.
 
+
+## Future Scope
+
+### Security Enhancements
+- Strengthen isolation of untrusted email content to mitigate indirect prompt injection.
+- Implement deterministic tool-level authorization for sensitive actions.
+- Improve output validation with semantic checks for unauthorized financial commitments.
+- Expand adversarial testing and production middleware integration tests.
+- Add structured security logging, monitoring, and audit trails.
+
+### Application Enhancements
+- Build an interactive Gradio interface for email search, reply generation, and human approval workflows.
+- Integrate Gmail API for real email retrieval and drafting.
+- Add persistent conversation and workflow state management.
+
+### Deployment and Scalability
+- Containerize the application using Docker.
+- Deploy the application on AWS.
+- Add application monitoring and error handling for production workloads.
+
+
 ## Author
 
 **Ravindra Babu Bobbepalli**

@@ -1,0 +1,29 @@
+
+# Python environments
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Git
+.git/
+.gitignore
+
+# IDE files
+.vscode/
+.idea/
+
+# Hugging Face model cache
+.cache/
+huggingface/
+
+# Test and documentation files
+.pytest_cache/
